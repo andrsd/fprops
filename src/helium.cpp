@@ -53,6 +53,26 @@ Helium::Helium() :
 {
 }
 
+template <>
+double
+Helmholtz<Helium>::tau_from_v_u(double v, double u) const
+{
+    // Helium's low T_c makes the first Newton step in tau = T_c / T negative
+    // even at room temperature.
+    // Solve in temperature instead, using (du/dT)_v = cv.
+    const double delta = 1. / v / this->rho_c;
+    auto f = [delta, u, this](double T) {
+        const double tau = this->T_c / T;
+        return internal_energy(T, tau, call_dalpha_dtau(delta, tau)) - u;
+    };
+    auto df = [delta, this](double T) {
+        const double tau = this->T_c / T;
+        return heat_capacity_isochoric(tau, call_d2alpha_dtau2(delta, tau));
+    };
+
+    return this->T_c / newton::root(this->T_c, f, df);
+}
+
 double
 Helium::alpha(double delta, double tau) const
 {
