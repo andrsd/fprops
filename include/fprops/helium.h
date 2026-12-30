@@ -43,4 +43,7 @@ private:
     friend class Helmholtz;
 };
 
+template <>
+double Helmholtz<Helium>::tau_from_v_u(double v, double u) const;
+
 } // namespace fprops
